@@ -998,7 +998,13 @@ void PollBoundaryGeometry(HWND window) {
         if (!changed) {
             watch.pending = false;
             watch.pendingSpans.clear();
-            if (!ui.layoutValid && now - ui.lastCrowdingRetry > 1000) {
+            // Arrange can use a smaller live tray edge before the watcher
+            // accepts it. If the tray has since returned to the accepted
+            // edge, the last layout still needs to release that space.
+            if (ui.layoutValid && ui.lastTrayX + 1.0 < watch.trayX) {
+                ++ui.geometryEpoch;
+                RequestRefreshFor(window);
+            } else if (!ui.layoutValid && now - ui.lastCrowdingRetry > 1000) {
                 ui.lastCrowdingRetry = now;
                 RequestRefreshFor(window);
             }
